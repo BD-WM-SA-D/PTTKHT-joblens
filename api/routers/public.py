@@ -75,7 +75,9 @@ def search_jobs(
 
 
 @router.get("/jobs/{job_uid}")
-def job_detail(job_uid: str, user_id: str | None = Depends(optional_user), c: Container = Depends(container)) -> JobDetail:
+def job_detail(
+    job_uid: str, user_id: str | None = Depends(optional_user), c: Container = Depends(container)
+) -> JobDetail:
     return c.jobs.detail(job_uid, user_id)
 
 

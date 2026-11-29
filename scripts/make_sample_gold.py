@@ -170,7 +170,10 @@ def synthetic(rng: random.Random) -> list[tuple[dict, list[dict], list[dict]]]:
             smax=25 * 10**6,
             level="fresher",
             skills=["java", "spring-boot", "mysql", "docker"],
-            benefits={"luong": "Lương thỏa thuận theo năng lực", "can_bang_cuoc_song": "Làm việc hybrid 2 ngày mỗi tuần"},
+            benefits={
+                "luong": "Lương thỏa thuận theo năng lực",
+                "can_bang_cuoc_song": "Làm việc hybrid 2 ngày mỗi tuần",
+            },
             posted=date(2026, 11, 20),
         )
     )
@@ -203,7 +206,9 @@ def from_fixtures(path: Path) -> list[tuple[dict, list[dict], list[dict]]]:
     out = []
     for m in json.loads(path.read_text(encoding="utf-8")):
         p = m["payload"]
-        skills = [ids_by_label[t.lower()].split(":", 1)[1] for t in p.get("skill_tags", []) if t.lower() in ids_by_label]
+        skills = [
+            ids_by_label[t.lower()].split(":", 1)[1] for t in p.get("skill_tags", []) if t.lower() in ids_by_label
+        ]
         nums = [int(x) for x in re.findall(r"\d+", p.get("salary_text") or "")][:2]
         out.append(
             posting(

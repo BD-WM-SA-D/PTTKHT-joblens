@@ -9,7 +9,11 @@ from tests.conftest import register
 
 def test_health_reports_adapters(client, offline_client):
     assert client.get("/api/health").json()["adapters"]["mining"] == "http"
-    assert offline_client.get("/api/health").json()["adapters"] == {"jobs": "duckdb", "mining": "dictionary", "store": "memory"}
+    assert offline_client.get("/api/health").json()["adapters"] == {
+        "jobs": "duckdb",
+        "mining": "dictionary",
+        "store": "memory",
+    }
 
 
 @pytest.mark.parametrize("q", ["", "   ", "x" * 201])
@@ -32,7 +36,11 @@ def test_search_filters_by_benefit_and_rejects_unknown(client):
 
 
 def test_member_endpoints_need_token(client):
-    for method, path in [("GET", "/api/profile/skills"), ("GET", "/api/recommendations"), ("PUT", "/api/profile/preferences")]:
+    for method, path in [
+        ("GET", "/api/profile/skills"),
+        ("GET", "/api/recommendations"),
+        ("PUT", "/api/profile/preferences"),
+    ]:
         r = client.request(method, path, json={"benefit_groups": []} if method == "PUT" else None)
         assert r.status_code == 401, path
     assert client.get("/api/profile/skills", headers={"Authorization": "Bearer sai"}).status_code == 401
@@ -42,7 +50,10 @@ def test_register_login_and_duplicate(client):
     register(client)
     r = client.post("/api/auth/register", json={"email": "MINH@example.invalid", "password": "matkhau123"})
     assert r.status_code == 409 and r.json()["error"] == "Email đã được đăng ký"
-    assert client.post("/api/auth/login", json={"email": "minh@example.invalid", "password": "matkhau123"}).status_code == 200
+    assert (
+        client.post("/api/auth/login", json={"email": "minh@example.invalid", "password": "matkhau123"}).status_code
+        == 200
+    )
     wrong = client.post("/api/auth/login", json={"email": "minh@example.invalid", "password": "sai-mat-khau"})
     nobody = client.post("/api/auth/login", json={"email": "ai@example.invalid", "password": "matkhau123"})
     assert wrong.status_code == nobody.status_code == 401
@@ -57,15 +68,21 @@ def test_password_not_stored_plain(client, container):
 
 def test_profile_skills_validation(client):
     h = register(client)
-    assert client.put("/api/profile/skills", json={"skills": [{"skill_id": "joblens:khong-co"}]}, headers=h).status_code == 400
+    assert (
+        client.put("/api/profile/skills", json={"skills": [{"skill_id": "joblens:khong-co"}]}, headers=h).status_code
+        == 400
+    )
     many = [{"skill_id": f"joblens:x{i}"} for i in range(51)]
     assert client.put("/api/profile/skills", json={"skills": many}, headers=h).status_code == 400  # BR-08
-    r = client.put("/api/profile/skills", json={"skills": [{"skill_id": "joblens:java", "source": "manual"}]}, headers=h)
+    r = client.put(
+        "/api/profile/skills", json={"skills": [{"skill_id": "joblens:java", "source": "manual"}]}, headers=h
+    )
     assert r.json()["skills"] == [{"skill_id": "joblens:java", "label": "Java", "source": "manual"}]
 
 
 @pytest.mark.parametrize(
-    "groups", [["luong"], ["thiet_bi", "thiet_bi"], ["thiet_bi", "dao_tao", "phu_cap", "thang_tien", "can_bang_cuoc_song", "x"]]
+    "groups",
+    [["luong"], ["thiet_bi", "thiet_bi"], ["thiet_bi", "dao_tao", "phu_cap", "thang_tien", "can_bang_cuoc_song", "x"]],
 )
 def test_preferences_validation(client, groups):
     h = register(client)
@@ -86,7 +103,9 @@ def test_cv_text_not_logged_or_stored(client, container, caplog):
     h = register(client)
     marker = "MARKER-CV-UNIT-42"
     cands = client.post("/api/profile/skills/extract", json={"text": f"{marker} Java và SQL"}, headers=h).json()
-    client.put("/api/profile/skills", json={"skills": [{"skill_id": c["skill_id"]} for c in cands["candidates"]]}, headers=h)
+    client.put(
+        "/api/profile/skills", json={"skills": [{"skill_id": c["skill_id"]} for c in cands["candidates"]]}, headers=h
+    )
     assert marker not in caplog.text
     assert marker not in str(container.profiles_store.dump()) + str(container.users_store.dump())
 
@@ -104,7 +123,9 @@ def test_job_detail_404_and_company_404(client):
 
 def test_company_aspects_hide_small_counts(client):
     body = client.get("/api/companies/x/aspects").json()
-    assert body["aspects"] and all(not a["enough_data"] and a["positive_share"] is None for a in body["aspects"])  # BR-04
+    assert body["aspects"] and all(
+        not a["enough_data"] and a["positive_share"] is None for a in body["aspects"]
+    )  # BR-04
 
 
 @pytest.mark.parametrize("path", ["/api/trends/skills", "/api/recommendations/skill-gap", "/api/notifications"])

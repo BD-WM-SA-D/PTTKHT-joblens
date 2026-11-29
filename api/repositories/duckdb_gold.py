@@ -15,9 +15,9 @@ from api.domain.models import (
     MIN_ASPECT_SENTENCES,
     AspectScore,
     CompanyAspects,
+    JobBenefit,
     JobDetail,
     JobSkill,
-    JobBenefit,
     JobSummary,
     SearchQuery,
     Skill,
@@ -40,7 +40,8 @@ class DuckDbGold:
         missing = [t for t in TABLES if not (gold_dir / f"{t}.parquet").exists()]
         if missing:
             raise GoldNotFound(
-                f"Thiếu gold mẫu trong {gold_dir}: {', '.join(missing)}. Chạy: uv run python scripts/make_sample_gold.py"
+                f"Thiếu gold mẫu trong {gold_dir}: {', '.join(missing)}. "
+                "Chạy: uv run python scripts/make_sample_gold.py"
             )
         self._con = duckdb.connect(":memory:")
         for t in TABLES:
@@ -139,8 +140,10 @@ class DuckDbGold:
         if not job_uids:
             return {}
         rows = self._rows(
-            "SELECT job_uid, benefit_group, arg_min(sentence_text, field || lpad(sentence_index::VARCHAR, 6, '0')) AS ev "
-            "FROM job_benefits WHERE list_contains(?, job_uid) GROUP BY job_uid, benefit_group ORDER BY benefit_group",
+            "SELECT job_uid, benefit_group, "
+            "arg_min(sentence_text, field || lpad(sentence_index::VARCHAR, 6, '0')) AS ev "
+            "FROM job_benefits WHERE list_contains(?, job_uid) "
+            "GROUP BY job_uid, benefit_group ORDER BY benefit_group",
             [job_uids],
         )
         out: dict[str, dict[str, str]] = {}
@@ -155,8 +158,10 @@ class DuckDbGold:
         top = {
             r["job_uid"]: r["labels"]
             for r in self._rows(
-                "SELECT s.job_uid, list(DISTINCT coalesce(d.label, s.surface_form) ORDER BY coalesce(d.label, s.surface_form)) AS labels "
-                "FROM job_skills s LEFT JOIN dim_skill d USING (skill_id) WHERE list_contains(?, s.job_uid) GROUP BY s.job_uid",
+                "SELECT s.job_uid, list(DISTINCT coalesce(d.label, s.surface_form) "
+                "ORDER BY coalesce(d.label, s.surface_form)) AS labels "
+                "FROM job_skills s LEFT JOIN dim_skill d USING (skill_id) "
+                "WHERE list_contains(?, s.job_uid) GROUP BY s.job_uid",
                 [uids],
             )
         }
@@ -178,7 +183,9 @@ class DuckDbGold:
     def by_ids(self, skill_ids: list[str]) -> dict[str, Skill]:
         if not skill_ids:
             return {}
-        rows = self._rows("SELECT skill_id, label, aliases FROM dim_skill WHERE list_contains(?, skill_id)", [skill_ids])
+        rows = self._rows(
+            "SELECT skill_id, label, aliases FROM dim_skill WHERE list_contains(?, skill_id)", [skill_ids]
+        )
         return {r["skill_id"]: Skill(**r) for r in rows}
 
     # ---------- CompanyRepository ----------

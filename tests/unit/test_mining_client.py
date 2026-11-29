@@ -70,7 +70,9 @@ def test_fallback_opens_circuit_then_retries_later():
         calls.append(1)
         raise httpx.ConnectError("tắt", request=req)
 
-    fb = FallbackMiningClient(_http(handler), DictionaryMiningClient(FakeSkills()), open_seconds=30, clock=lambda: now[0])
+    fb = FallbackMiningClient(
+        _http(handler), DictionaryMiningClient(FakeSkills()), open_seconds=30, clock=lambda: now[0]
+    )
     cands, mode = fb.extract("Java")
     assert mode == "simple" and [c.label for c in cands] == ["Java"]
     fb.extract("Java")

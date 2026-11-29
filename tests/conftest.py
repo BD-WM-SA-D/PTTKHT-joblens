@@ -20,6 +20,8 @@ from api.repositories.duckdb_gold import DuckDbGold
 from api.settings import Settings
 from scripts.make_sample_gold import build
 
+TEST_JWT_KEY = "k" * 32  # khóa giả chỉ dùng trong test; đủ 32 byte để PyJWT không cảnh báo
+
 
 @pytest.fixture(scope="session")
 def gold_dir(tmp_path_factory) -> Path:
@@ -65,11 +67,15 @@ class FakeMiningService:
                             "score": len(req & profile) + 0.3 * share,
                             "matched_skill_ids": sorted(req & profile),
                             "missing_skill_ids": sorted(req - profile),
-                            "matched_benefits": [{"benefit_group": w, "evidence": have[w]} for w in wishes if w in have],
+                            "matched_benefits": [
+                                {"benefit_group": w, "evidence": have[w]} for w in wishes if w in have
+                            ],
                         }
                     )
             items.sort(key=lambda i: (-i["score"], i["job_uid"]))
-            return httpx.Response(200, json={"items": items[: body.get("k", 10)], "strategy": "stub", "model_version": "fake"})
+            return httpx.Response(
+                200, json={"items": items[: body.get("k", 10)], "strategy": "stub", "model_version": "fake"}
+            )
         return httpx.Response(404, json={"error": "không có"})
 
 
@@ -86,7 +92,11 @@ def mining(gold) -> FakeMiningService:
 @pytest.fixture
 def container(gold_dir, gold, mining) -> Container:
     primary = HttpMiningClient("http://mining.test", transport=httpx.MockTransport(mining.handler))
-    return build_container(Settings(gold_dir=gold_dir, jwt_secret="test-secret-chi-dung-trong-kiem-thu-32b"), gold=gold, mining_primary=primary)
+    return build_container(
+        Settings(gold_dir=gold_dir, jwt_secret=TEST_JWT_KEY),
+        gold=gold,
+        mining_primary=primary,
+    )
 
 
 @pytest.fixture
@@ -97,7 +107,7 @@ def client(container) -> TestClient:
 @pytest.fixture
 def offline_client(gold_dir, gold) -> TestClient:
     """Ứng dụng không cấu hình mining-service: đường lùi từ đầu (như chạy local không có JOBLENS_MINING_URL)."""
-    c = build_container(Settings(gold_dir=gold_dir, jwt_secret="test-secret-chi-dung-trong-kiem-thu-32b"), gold=gold)
+    c = build_container(Settings(gold_dir=gold_dir, jwt_secret=TEST_JWT_KEY), gold=gold)
     return TestClient(create_app(container=c))
 
 

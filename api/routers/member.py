@@ -46,7 +46,9 @@ class RecommendationsOut(BaseModel):
 
 
 @router.post("/profile/skills/extract")
-def extract_skills(body: ExtractIn, user_id: str = Depends(current_user), c: Container = Depends(container)) -> ExtractOut:
+def extract_skills(
+    body: ExtractIn, user_id: str = Depends(current_user), c: Container = Depends(container)
+) -> ExtractOut:
     candidates, mode = c.profile.extract(body.text)
     return ExtractOut(candidates=candidates, mode=mode)
 
