@@ -32,7 +32,7 @@
 ## Quy tắc nghiệp vụ
 
 - BR-15: Mỗi thành viên tối đa 3 đăng ký.
-- BR-16: Không tạo hai thông báo cho cùng (thành viên, `dup_group_id`).
+- BR-16: Không tạo hai thông báo cho cùng (thành viên, `job_uid`).
 
 ## Dữ liệu
 

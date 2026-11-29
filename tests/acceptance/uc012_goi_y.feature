@@ -13,6 +13,13 @@ Feature: Nhận gợi ý việc làm
     When thành viên mở trang Gợi ý
     Then được dẫn tới trang Hồ sơ kỹ năng
 
+  Scenario: Gợi ý theo nguyện vọng đãi ngộ
+    Given thành viên đăng nhập có hồ sơ kỹ năng "Java"
+    And thành viên chọn nguyện vọng "can_bang_cuoc_song"
+    When thành viên mở trang Gợi ý
+    Then tin đầu tiên có đãi ngộ "can_bang_cuoc_song" kèm câu trích từ tin
+    And mọi tin được gợi ý khớp ít nhất 1 kỹ năng
+
   Scenario: Đường lùi khi dịch vụ khai phá tắt
     Given dịch vụ khai phá không chạy
     And thành viên có hồ sơ kỹ năng "Java", "SQL"

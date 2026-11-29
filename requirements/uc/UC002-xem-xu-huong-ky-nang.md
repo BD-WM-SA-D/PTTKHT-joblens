@@ -22,7 +22,7 @@
 
 ## Quy tắc nghiệp vụ
 
-- BR-14: Đếm tin duy nhất theo `dup_group_id` (do BD tính trong mart).
+- BR-14: Đếm theo tin (`job_uid`, do BD tính trong mart); không gộp tin đăng trùng giữa các trang (xem BR-02).
 
 ## Dữ liệu
 

@@ -9,18 +9,17 @@ participant "search-service\n(WM, tùy chọn)" as SS
 database "Trino (BD)" as T
 
 U -> W : nhập từ khóa + bộ lọc
-W -> R : GET /api/jobs?q=&location=&level=
+W -> R : GET /api/jobs?q=&location=&level=&benefits=
 R -> R : kiểm tra đầu vào
 R -> S : search(query, filters)
 S -> SC : search(query, filters)
 alt có JOBLENS_SEARCH_URL và /health ổn
   SC -> SS : GET /search
-  SS --> SC : [job_uid, score] (đã gộp nhóm trùng)
+  SS --> SC : [job_uid, score]
 else đường lùi
   SC -> T : truy vấn tiêu đề/mô tả, lọc is_active
-  SC -> SC : gộp theo dup_group_id
 end
-S -> T : lấy chi tiết + số trang đăng mỗi nhóm
+S -> T : lấy chi tiết + nhóm đãi ngộ (silver.job_benefits), lọc theo đãi ngộ đã chọn
 S --> R : List<TinTuyenDung>
 R --> W : 200 kết quả (20/trang)
 @enduml

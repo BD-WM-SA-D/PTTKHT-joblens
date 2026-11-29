@@ -37,6 +37,7 @@ Mẫu: *Là \<vai trò\>, tôi muốn \<việc\>, để \<lợi ích\>.* Mỗi s
 - **Given** hồ sơ có Java, SQL, **When** mở trang Gợi ý, **Then** thấy tối đa 10 tin đang mở, mỗi tin ghi kỹ năng khớp và kỹ năng thiếu.
 - **Given** hồ sơ rỗng, **When** mở trang Gợi ý, **Then** được dẫn tới trang lập hồ sơ.
 - **Given** dịch vụ khai phá tắt, **Then** vẫn có gợi ý xếp theo số kỹ năng trùng.
+- **Given** hồ sơ có Java và nguyện vọng "hybrid/remote", **When** mở trang Gợi ý, **Then** tin có hybrid/remote được ghi rõ đãi ngộ khớp kèm câu trích từ tin, và không tin nào được gợi ý mà không khớp ít nhất 1 kỹ năng.
 
 ### US-04 (UC005)
 - **Given** công ty có ≥ 10 câu về "lương thưởng và phúc lợi", **When** mở trang công ty, **Then** thấy tỉ lệ tích cực/tiêu cực và câu ví dụ.
@@ -55,7 +56,7 @@ Mẫu: *Là \<vai trò\>, tôi muốn \<việc\>, để \<lợi ích\>.* Mỗi s
 
 ### US-09 (UC006)
 - **Given** tôi bật cảnh báo cho hồ sơ có Java, **When** một tin Java mới vào hệ thống, **Then** trong ≤ 5 phút có thông báo chưa đọc.
-- **Given** đã có thông báo cho một nhóm tin trùng, **When** bản đăng lại của tin đó xuất hiện, **Then** không có thông báo thứ hai.
+- **Given** đã có thông báo cho một tin, **When** tin đó được cập nhật, **Then** không có thông báo thứ hai.
 
 ### US-10 (UC009)
 - **Given** nguồn ITviec chưa crawl 30 giờ, **When** quản trị mở trang, **Then** dòng ITviec tô đỏ.
