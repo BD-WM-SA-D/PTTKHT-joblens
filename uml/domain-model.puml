@@ -25,8 +25,12 @@ class TinTuyenDung {
   han_nop
   trang_thai
 }
-class NhomTinTrung {
-  dup_group_id
+class NhomDaiNgo {
+  benefit_group
+  cau_trich
+}
+class NguyenVong {
+  benefit_group
 }
 class DiaDiem {
   ma_tinh
@@ -46,6 +50,7 @@ class GoiYViecLam {
   diem
   ky_nang_khop
   ky_nang_thieu
+  dai_ngo_khop
 }
 class DangKyCanhBao {
   subscription_id
@@ -60,7 +65,8 @@ NguoiDung "1" -- "0..1" HoSoKyNang
 HoSoKyNang "*" -- "1..50" KyNang : gồm >
 TinTuyenDung "*" -- "*" KyNang : yêu cầu >
 TinTuyenDung "*" -- "1" CongTy : đăng bởi >
-TinTuyenDung "*" -- "0..1" NhomTinTrung : thuộc >
+TinTuyenDung "1" -- "*" NhomDaiNgo : có >
+HoSoKyNang "1" -- "0..5" NguyenVong : mong muốn >
 TinTuyenDung "*" -- "*" DiaDiem : làm việc tại >
 CongTy "1" -- "0..6" DanhGiaKhiaCanh : được đánh giá >
 GoiYViecLam "*" -- "1" HoSoKyNang : cho >

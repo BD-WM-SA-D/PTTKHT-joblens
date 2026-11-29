@@ -19,7 +19,7 @@ S -> K : đọc jobs.raw.*, app.alert_subscriptions.v1
 S -> S : ghép theo kỹ năng, địa điểm
 S -> K : publish alerts.job_match.v1
 K -> C : poll alerts.job_match.v1
-C -> DB : đã có thông báo cho (user, dup_group_id)?
+C -> DB : đã có thông báo cho (user, job_uid)?
 alt chưa có
   C -> DB : INSERT notification (chưa đọc)
 end

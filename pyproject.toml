@@ -1,0 +1,50 @@
+[project]
+name = "joblens-app"
+version = "0.1.0"
+description = "Cổng JobLens (API) – môn Phân tích thiết kế hệ thống"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.7",
+    "httpx>=0.27",
+    "duckdb>=1.1",             # đọc gold mẫu (Parquet) khi chạy local – NFR-07
+    "argon2-cffi>=23.1",       # băm mật khẩu – NFR-05
+    "pyjwt>=2.9",
+    "joblens-contracts",       # job_uid(), fixtures dùng chung
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-bdd>=7.3",         # chạy tests/acceptance/*.feature
+    "ruff==0.8.0",             # cùng bản với hook ruff trong .pre-commit-config.yaml
+    "pre-commit>=3.8",
+]
+# Các nhóm dưới chỉ cài khi làm việc tương ứng (docs/ke-hoach.md): C2/C3, C6, C5
+postgres = ["sqlalchemy>=2.0", "alembic>=1.13", "psycopg[binary]>=3.2"]
+trino = ["trino>=0.330"]
+kafka = ["confluent-kafka>=2.5"]
+
+[tool.uv]
+package = false
+default-groups = ["dev"]
+
+[tool.uv.sources]
+joblens-contracts = { git = "https://github.com/BD-WM-SA-D/joblens", branch = "main" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI khai báo phụ thuộc và tham số bằng Depends(...)/Query(...) ở giá trị mặc định – cách dùng chuẩn, không phải lỗi B008
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header", "fastapi.Path", "fastapi.Body"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+bdd_features_base_dir = "tests/acceptance/"

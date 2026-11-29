@@ -2,13 +2,17 @@
 Feature: Tìm kiếm việc làm
 
   Background:
-    Given gold mẫu có tin "Java Developer" của công ty "X" trên cả "topcv" và "itviec" cùng một dup_group_id
-    And tin đó làm việc tại "Hà Nội" và đang mở
+    Given gold mẫu có tin "Java Developer" của công ty "X" làm việc tại "Hà Nội" và đang mở
+    And tin đó có đãi ngộ "can_bang_cuoc_song"
 
-  Scenario: Tin trùng giữa các trang chỉ hiện một lần
+  Scenario: Tìm theo từ khóa và địa điểm
     When khách tìm "java" với bộ lọc địa điểm "Hà Nội"
-    Then kết quả có đúng 1 tin "Java Developer" của công ty "X"
-    And tin đó ghi "có trên 2 trang"
+    Then kết quả có tin "Java Developer" của công ty "X"
+    And mỗi kết quả ghi nguồn tin
+
+  Scenario: Lọc theo đãi ngộ
+    When khách tìm "java" với bộ lọc đãi ngộ "can_bang_cuoc_song"
+    Then mọi kết quả đều có đãi ngộ "can_bang_cuoc_song"
 
   Scenario: Không có kết quả
     When khách tìm "cobol" với bộ lọc địa điểm "Hà Nội"

@@ -18,8 +18,8 @@
 3. Hệ thống gửi văn bản tới dịch vụ khai phá (`POST /v1/skills:extract`).
 4. Hệ thống hiển thị danh sách kỹ năng đề xuất, mỗi mục có ô chọn (mặc định chọn) và đoạn chữ gốc.
 5. Thành viên bỏ chọn kỹ năng sai, thêm tay kỹ năng còn thiếu (ô gõ có gợi ý từ danh mục kỹ năng).
-6. Thành viên bấm "Lưu".
-7. Hệ thống lưu danh sách kỹ năng (đánh dấu nguồn `extracted` hoặc `manual`), xóa văn bản khỏi bộ nhớ, báo lưu thành công và mời xem gợi ý (→ UC012).
+6. Thành viên chọn nguyện vọng đãi ngộ (không bắt buộc, tối đa 5: hybrid/remote, được cấp thiết bị, lộ trình thăng tiến, phụ cấp, đào tạo) và bấm "Lưu".
+7. Hệ thống lưu danh sách kỹ năng (đánh dấu nguồn `extracted` hoặc `manual`) và nguyện vọng, xóa văn bản khỏi bộ nhớ, báo lưu thành công và mời xem gợi ý (→ UC012).
 
 ## Luồng thay thế
 
@@ -38,10 +38,11 @@
 - BR-06: Không lưu, không ghi log văn bản CV (ADR-app 0002). Màn hình ghi rõ điều này cạnh ô dán.
 - BR-07: Kỹ năng trong hồ sơ phải có trong danh mục `gold.dim_skill` (theo `skill_id`).
 - BR-08: Hồ sơ tối đa 50 kỹ năng.
+- BR-18: Nguyện vọng tối đa 5 nhóm đãi ngộ (xem UC012).
 
 ## Dữ liệu
 
-Gọi `POST /v1/skills:extract` (`joblens/schemas/api/mining.v1.yaml`); đường lùi đọc `gold.dim_skill`; ghi `app.skill_profile`, `app.profile_skill`. API cổng: `POST /api/profile/skills/extract`, `GET/PUT /api/profile/skills`.
+Gọi `POST /v1/skills:extract` (`joblens/schemas/api/mining.v1.yaml`); đường lùi đọc `gold.dim_skill`; ghi `app.skill_profile`, `app.profile_skill`, `app.profile_preference`. API cổng: `POST /api/profile/skills/extract`, `GET/PUT /api/profile/skills`, `GET/PUT /api/profile/preferences`.
 
 ## NFR liên quan
 
