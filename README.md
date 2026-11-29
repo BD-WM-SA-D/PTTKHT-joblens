@@ -24,15 +24,22 @@ Cổng JobLens VN (API + UI) giúp **người tìm việc IT** tìm việc hợp
 ## Chạy nhanh (không cần các repo khác)
 
 ```bash
-# 1. Cài hợp đồng dữ liệu (pin version)
-pip install git+https://github.com/BD-WM-SA-D/joblens@v<x.y.z>
+# 1. Cài môi trường (Python 3.12, uv) – kéo cả joblens-contracts từ repo joblens
+uv sync
 
-# 2. Cấu hình
-cp .env.example .env
+# 2. Sinh gold mẫu (DuckDB/Parquet từ fixtures + tin tổng hợp giả) vào data/sample_gold/ (không commit)
+uv run python scripts/make_sample_gold.py
 
-# 3. Chạy với gold mẫu (DuckDB/Parquet sinh từ fixtures) thay cho Trino
-<lệnh chạy>
+# 3. Chạy API – không cần Trino, PostgreSQL, Kafka hay mining-service (NFR-07)
+uv run uvicorn api.main:app --reload --no-access-log --port 8000
+#    tài liệu API tự sinh: http://localhost:8000/docs
+#    có mining-service: đặt JOBLENS_MINING_URL=http://localhost:8091 trước lệnh trên
+
+# 4. Kiểm thử (đơn vị + API + kịch bản chấp nhận)
+uv run pytest -q
 ```
+
+Web (React) chưa có code – kế hoạch ở [`web/README.md`](web/README.md). Việc cần làm và ai làm: [`docs/ke-hoach.md`](docs/ke-hoach.md).
 
 ## Cấu trúc thư mục
 
@@ -55,11 +62,15 @@ docs/adr/            ADR phía ứng dụng
 | Đặc tả UC | [`requirements/uc/`](requirements/uc/) |
 | User story + tiêu chí chấp nhận | [`requirements/user-stories.md`](requirements/user-stories.md) |
 | Yêu cầu phi chức năng | [`requirements/nfr.md`](requirements/nfr.md) |
+| Ma trận truy vết UC → story → API → test | [`requirements/truy-vet.md`](requirements/truy-vet.md) |
 | Sơ đồ UML (PlantUML) | [`uml/`](uml/) |
+| Thiết kế kiến trúc, CSDL, API, giao diện | [`docs/thiet-ke/`](docs/thiet-ke/) |
+| Kế hoạch kiểm thử | [`docs/kiem-thu.md`](docs/kiem-thu.md) |
 | Kịch bản chấp nhận | [`tests/acceptance/`](tests/acceptance/) |
+| Kế hoạch và phân việc | [`docs/ke-hoach.md`](docs/ke-hoach.md) |
 | Nhật ký Human-AI | [`docs/ai-log.md`](docs/ai-log.md) |
 
-- Báo cáo môn: [`docs/`](docs/)
+- Báo cáo môn (dàn ý 7 chương): [`docs/bao-cao/`](docs/bao-cao/)
 - Quyết định kiến trúc: [`docs/adr/`](docs/adr/)
 - Thuật ngữ: [`glossary.md` trong repo joblens](https://github.com/BD-WM-SA-D/joblens/blob/main/glossary.md)
 

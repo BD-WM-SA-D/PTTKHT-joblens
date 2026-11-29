@@ -1,0 +1,62 @@
+@startuml erd-app
+' ERD CSDL ứng dụng (PostgreSQL, schema app) – bản nháp, xem docs/thiet-ke/csdl.md
+hide circle
+skinparam linetype ortho
+
+entity "user_account" as U {
+  * user_id : uuid <<PK>>
+  --
+  * email : citext <<UNIQUE>>
+  * password_hash : text
+  * role : text
+  * created_at : timestamptz
+}
+
+entity "skill_profile" as P {
+  * profile_id : uuid <<PK>>
+  --
+  * user_id : uuid <<FK, UNIQUE>>
+  * updated_at : timestamptz
+}
+
+entity "profile_skill" as PS {
+  * profile_id : uuid <<PK, FK>>
+  * skill_id : text <<PK>>
+  --
+  * source : text
+}
+
+entity "profile_preference" as PP {
+  * profile_id : uuid <<PK, FK>>
+  * benefit_group : text <<PK>>
+}
+
+entity "alert_subscription" as A {
+  * subscription_id : uuid <<PK>>
+  --
+  * user_id : uuid <<FK>>
+  * profile_id : uuid <<FK>>
+  * status : text
+  * created_at : timestamptz
+}
+
+entity "notification" as N {
+  * notification_id : uuid <<PK>>
+  --
+  * user_id : uuid <<FK>>
+  * job_uid : char(40)
+  * matched_skills : text[]
+  * is_read : boolean
+  * created_at : timestamptz
+}
+
+U ||--o| P
+P ||--o{ PS
+P ||--o{ PP
+U ||--o{ A
+P ||--o{ A
+U ||--o{ N
+
+note bottom of PS : skill_id khớp gold.dim_skill (lakehouse, chỉ đọc)\nkhông có khóa ngoại sang lakehouse
+note bottom of N : job_uid trỏ silver.job_postings (lakehouse)\nUNIQUE (user_id, job_uid)
+@enduml
